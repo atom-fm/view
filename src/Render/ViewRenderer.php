@@ -283,7 +283,15 @@ final readonly class ViewRenderer
 
     private function renderAttributes(ElementNode $node, ViewContext $context): string
     {
-        return Html::attributes($this->componentHydrator()->evaluateAttributes($node, $context));
+        $attributes = $this->componentHydrator()->evaluateAttributes($node, $context);
+        if ($node->name === "button" && isset($attributes["atom:action"])
+            && strtolower((string) ($attributes["type"] ?? "submit")) === "submit"
+            && !array_key_exists("name", $attributes) && !array_key_exists("value", $attributes)) {
+            $attributes["name"] = "_action";
+            $attributes["value"] = $attributes["atom:action"];
+        }
+
+        return Html::attributes($attributes);
     }
 
     private function variableName(string $name): string
